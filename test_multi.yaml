@@ -1,0 +1,8 @@
+nats:
+  default_instance: primary
+  primary:
+    url: nats://localhost:4222
+    name: nats-primary
+  secondary:
+    url: nats://localhost:4222
+    name: nats-secondary

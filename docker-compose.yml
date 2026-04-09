@@ -1,0 +1,14 @@
+version: '3.8'
+
+services:
+  nats:
+    image: nats:2.11-alpine
+    ports:
+      - "4222:4222"
+      - "8222:8222"  # 监控端口
+    command: "-js -m 8222"  # 启用 JetStream + 监控
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8222/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
