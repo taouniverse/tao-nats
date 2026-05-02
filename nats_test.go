@@ -28,38 +28,44 @@ import (
 func TestConfig_ValidSelf(t *testing.T) {
 	n := &Config{
 		BaseMultiConfig: tao.BaseMultiConfig[InstanceConfig]{
-			Instances: map[string]InstanceConfig{
-				"default": {},
+			Instances: []tao.Instance[InstanceConfig]{
+				{Name: "default", Cfg: InstanceConfig{}},
 			},
 		},
 		RunAfters: []string{},
 	}
 	n.ValidSelf()
 
-	assert.Equal(t, "nats://localhost:4222", n.Instances["default"].URL)
-	assert.True(t, n.Instances["default"].Reconnect)
-	assert.Equal(t, 5, n.Instances["default"].MaxReconnect)
+	inst, _ := n.GetInstanceByName("default")
+	assert.Equal(t, "nats://localhost:4222", inst.URL)
+	assert.True(t, inst.Reconnect)
+	assert.Equal(t, 5, inst.MaxReconnect)
 }
 
 // TestConfig_MultiInstance 测试多实例配置
 func TestConfig_MultiInstance(t *testing.T) {
 	cfg := &Config{
 		BaseMultiConfig: tao.BaseMultiConfig[InstanceConfig]{
-			Instances: map[string]InstanceConfig{
-				"primary": {
-					URL:      "nats://primary:4222",
-					User:     "admin",
-					Password: "secret",
+			Instances: []tao.Instance[InstanceConfig]{
+				{
+					Name: "primary",
+					Cfg: InstanceConfig{
+						URL:      "nats://primary:4222",
+						User:     "admin",
+						Password: "secret",
+					},
 				},
-				"secondary": {},
+				{Name: "secondary", Cfg: InstanceConfig{}},
 			},
 		},
 	}
 	cfg.ValidSelf()
 
-	assert.Equal(t, "nats://primary:4222", cfg.Instances["primary"].URL)
-	assert.Equal(t, "nats://localhost:4222", cfg.Instances["secondary"].URL)
-	assert.True(t, cfg.Instances["secondary"].Reconnect)
+	primary, _ := cfg.GetInstanceByName("primary")
+	assert.Equal(t, "nats://primary:4222", primary.URL)
+	secondary, _ := cfg.GetInstanceByName("secondary")
+	assert.Equal(t, "nats://localhost:4222", secondary.URL)
+	assert.True(t, secondary.Reconnect)
 }
 
 // TestIntegration 集成测试

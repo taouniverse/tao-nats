@@ -66,7 +66,8 @@ func (n *Config) ValidSelf() {
 	if n.RunAfters == nil {
 		n.RunAfters = defaultNats.RunAfters
 	}
-	for name, inst := range n.Instances {
+	for i := range n.Instances {
+		inst := &n.Instances[i].Cfg
 		if inst.URL == "" {
 			inst.URL = defaultNatsInstance.URL
 		}
@@ -82,7 +83,6 @@ func (n *Config) ValidSelf() {
 		if inst.ReconnectWait == 0 {
 			inst.ReconnectWait = defaultNatsInstance.ReconnectWait
 		}
-		n.Instances[name] = inst
 	}
 }
 
@@ -96,7 +96,8 @@ func (n *Config) ToTask() tao.Task {
 				return param, tao.NewError(tao.ContextCanceled, "%s: context has been canceled", ConfigKey)
 			default:
 			}
-			for name := range n.Instances {
+			for _, inst := range n.Instances {
+				name := inst.Name
 				conn, err := Factory.Get(name)
 				if err != nil {
 					return param, err
