@@ -177,7 +177,7 @@ make down
 
 ```bash
 # 1. 启动 NATS
-docker-compose up -d
+docker compose up -d
 
 # 2. 运行单实例测试
 go test -v ./...
@@ -186,7 +186,7 @@ go test -v ./...
 TAO_TEST_MULTI_INSTANCE=true go test -v ./...
 
 # 4. 停止 NATS
-docker-compose down
+docker compose down
 ```
 
 ## 开发指南
@@ -195,4 +195,3 @@ docker-compose down
 |------|------|
 | `config.go` | InstanceConfig 字段 + ValidSelf 默认值 |
 | `nats.go` | NewNats 构造器 + 工厂注册 |
-
